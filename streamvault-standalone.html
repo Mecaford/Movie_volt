@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamVault — Watch Anywhere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a24;--card:#16161e;--card2:#1e1e2a;
+  --red:#e50914;--red2:#f40612;--gold:#f5a623;--text:#ffffff;--text2:#b3b3b3;--text3:#737373;
+  --border:#2a2a3a;--hover:#252535;--radius:8px;--nav-h:68px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 4%;background:linear-gradient(180deg,rgba(0,0,0,.85) 0%,transparent 100%);transition:background .3s}
+nav.scrolled{background:rgba(10,10,15,.97);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--red);letter-spacing:3px;cursor:pointer;user-select:none}
+.nav-links{display:flex;gap:1.5rem;list-style:none}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:.85rem;font-weight:500;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--text)}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.nav-search{background:none;border:1px solid var(--text2);border-radius:4px;padding:.35rem .7rem;color:var(--text);font-size:.8rem;width:0;opacity:0;transition:all .3s;cursor:pointer}
+.nav-search.open{width:180px;opacity:1;cursor:text}
+.nav-search::placeholder{color:var(--text3)}
+.btn-icon{background:none;border:none;color:var(--text2);cursor:pointer;padding:.4rem;border-radius:50%;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.btn-icon:hover{color:var(--text);background:rgba(255,255,255,.08)}
+.btn-icon svg{width:20px;height:20px}
+.avatar{width:34px;height:34px;border-radius:6px;background:linear-gradient(135deg,var(--red),#800000);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;cursor:pointer;border:2px solid transparent;transition:border-color .2s}
+.avatar:hover{border-color:var(--text)}
+.profile-dropdown{position:absolute;top:calc(var(--nav-h) + 4px);right:0;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);padding:.5rem 0;min-width:200px;display:none;z-index:999}
+.profile-dropdown.open{display:block}
+.profile-dropdown a,.profile-dropdown button{display:block;padding:.6rem 1.1rem;color:var(--text2);text-decoration:none;font-size:.85rem;background:none;border:none;cursor:pointer;width:100%;text-align:left;transition:background .15s}
+.profile-dropdown a:hover,.profile-dropdown button:hover{background:var(--hover);color:var(--text)}
+.profile-dropdown hr{border:none;border-top:1px solid var(--border);margin:.3rem 0}
+.notif-badge{position:relative}
+.notif-badge::after{content:'3';position:absolute;top:-2px;right:-2px;background:var(--red);color:#fff;font-size:.5rem;font-weight:700;border-radius:50%;width:14px;height:14px;display:flex;align-items:center;justify-content:center}
+
+.hero{position:relative;height:85vh;min-height:500px;display:flex;align-items:flex-end;padding:0 4% 6%}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.45)}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,10,15,1) 0%,rgba(10,10,15,.3) 50%,transparent 100%)}
+.hero-content{position:relative;z-index:1;max-width:600px}
+.hero-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(229,9,20,.15);border:1px solid rgba(229,9,20,.4);border-radius:4px;padding:.25rem .7rem;font-size:.72rem;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:1rem}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,6vw,5rem);line-height:1;letter-spacing:2px;margin-bottom:1rem;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.hero-meta{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;font-size:.82rem;color:var(--text2)}
+.hero-match{color:#46d369;font-weight:600}
+.hero-rating{border:1px solid var(--text3);padding:.1rem .4rem;border-radius:3px;font-size:.72rem}
+.hero-desc{font-size:.92rem;color:var(--text2);line-height:1.6;max-width:480px;margin-bottom:1.8rem}
+.hero-actions{display:flex;gap:.8rem;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.8rem;border-radius:6px;font-weight:600;font-size:.9rem;cursor:pointer;border:none;transition:all .2s;text-decoration:none;white-space:nowrap}
+.btn-play{background:var(--text);color:#000}
+.btn-play:hover{background:rgba(255,255,255,.85)}
+.btn-info{background:rgba(109,109,110,.7);color:var(--text)}
+.btn-info:hover{background:rgba(109,109,110,.5)}
+.btn-primary{background:var(--red);color:#fff}
+.btn-primary:hover{background:var(--red2)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--text2)}
+.btn-outline:hover{background:rgba(255,255,255,.08);border-color:var(--text)}
+
+section{padding:2.5rem 4%}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.section-title{font-size:1.2rem;font-weight:600;letter-spacing:.3px}
+.row{display:flex;gap:10px;overflow-x:auto;padding-bottom:.5rem;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.row::-webkit-scrollbar{height:3px}
+.row::-webkit-scrollbar-thumb{background:#333}
+.card{flex:0 0 auto;border-radius:6px;overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s;scroll-snap-align:start;position:relative;background:var(--card)}
+.card:hover{transform:scale(1.04);box-shadow:0 10px 30px rgba(0,0,0,.7);z-index:10}
+.card-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#1e1e2a}
+.card.w-md{width:clamp(150px,18vw,240px)}
+.card-overlay{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85) 0%,transparent 60%);opacity:0;transition:opacity .25s;display:flex;flex-direction:column;justify-content:flex-end;padding:.8rem}
+.card:hover .card-overlay{opacity:1}
+.card-title{font-size:.75rem;font-weight:600;margin-bottom:.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-sub{font-size:.65rem;color:var(--text2)}
+.card-mini-actions{display:flex;gap:.4rem;margin-top:.4rem}
+.mini-btn{background:rgba(255,255,255,.15);border:none;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
+.mini-btn:hover{background:rgba(255,255,255,.3)}
+.mini-btn svg{width:13px;height:13px;color:#fff}
+.match-bar{height:3px;background:#333;border-radius:2px;margin-top:.4rem;overflow:hidden}
+.match-fill{height:100%;background:#46d369;border-radius:2px}
+.card-badge{position:absolute;top:.5rem;left:.5rem;background:var(--red);color:#fff;font-size:.6rem;font-weight:700;padding:.15rem .4rem;border-radius:3px;text-transform:uppercase;z-index:2}
+
+.continue-card{position:relative;flex:0 0 auto;width:clamp(160px,20vw,260px);border-radius:6px;overflow:hidden;cursor:pointer;background:var(--card)}
+.continue-card:hover .ccard-overlay{opacity:1}
+.ccard-overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .2s;display:flex;align-items:center;justify-content:center}
+.play-circle{width:44px;height:44px;background:rgba(255,255,255,.9);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.progress-bar{position:absolute;bottom:0;left:0;right:0;height:3px;background:#555}
+.progress-fill{height:100%;background:var(--red)}
+
+.tab-bar{display:flex;gap:.2rem;margin-bottom:1.2rem;border-bottom:1px solid var(--border)}
+.tab{background:none;border:none;color:var(--text3);font-size:.85rem;font-weight:500;padding:.6rem 1rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+.tab.active{color:var(--text);border-bottom-color:var(--red)}
+.tab:hover{color:var(--text2)}
+
+.genre-card{border-radius:8px;overflow:hidden;position:relative;height:90px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;text-transform:uppercase;letter-spacing:.5px;transition:transform .2s}
+.genre-card:hover{transform:scale(1.03)}
+.genre-card span{position:relative;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.categories-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+
+.top10-row{display:flex;gap:0;overflow-x:auto;padding-bottom:.5rem}
+.top10-item{flex:0 0 auto;display:flex;align-items:center;cursor:pointer;transition:transform .2s;width:clamp(170px,22vw,260px)}
+.top10-item:hover{transform:scale(1.03)}
+.top10-num{font-family:'Bebas Neue',sans-serif;font-size:5.5rem;line-height:1;color:#1a1a2a;-webkit-text-stroke:1.5px var(--border);margin-right:-14px;z-index:1;user-select:none;flex-shrink:0}
+.top10-img{width:130px;flex-shrink:0;border-radius:6px;overflow:hidden}
+.top10-img img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:2000;display:none;align-items:flex-start;justify-content:center;padding-top:5vh;overflow-y:auto}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg3);border-radius:12px;width:min(850px,95vw);overflow:hidden;position:relative}
+.modal-hero{position:relative;height:400px}
+.modal-hero img{width:100%;height:100%;object-fit:cover}
+.modal-hero-grad{position:absolute;inset:0;background:linear-gradient(0deg,var(--bg3) 0%,transparent 60%)}
+.modal-close{position:absolute;top:1rem;right:1rem;background:rgba(0,0,0,.6);border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;z-index:10;transition:background .2s}
+.modal-close:hover{background:rgba(0,0,0,.9)}
+.modal-body{padding:1.5rem 2rem 2rem}
+.modal-actions{display:flex;gap:.7rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:center}
+.modal-meta{display:flex;align-items:center;gap:.8rem;font-size:.8rem;color:var(--text2);margin-bottom:1rem;flex-wrap:wrap}
+.modal-desc{font-size:.88rem;color:var(--text2);line-height:1.65;margin-bottom:1.2rem}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.modal-detail-label{font-size:.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.25rem}
+.modal-detail-val{font-size:.85rem;color:var(--text2)}
+
+.settings-panel{background:var(--bg2);border-radius:12px;padding:1.5rem;margin-top:1rem}
+.settings-grid{display:grid;grid-template-columns:200px 1fr;gap:0}
+.settings-nav{border-right:1px solid var(--border);padding-right:1rem}
+.settings-nav-item{display:block;padding:.6rem .8rem;border-radius:6px;color:var(--text2);font-size:.85rem;cursor:pointer;transition:all .15s;border:none;background:none;width:100%;text-align:left}
+.settings-nav-item.active{background:rgba(229,9,20,.15);color:var(--red)}
+.settings-nav-item:hover{background:var(--hover);color:var(--text)}
+.settings-content{padding-left:1.5rem}
+.settings-section-title{font-size:1rem;font-weight:600;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--border)}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:.75rem 0;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border:none}
+.settings-label{font-size:.88rem;font-weight:500}
+.settings-desc{font-size:.75rem;color:var(--text3);margin-top:.15rem}
+.toggle{width:44px;height:24px;background:var(--border);border-radius:12px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;border:none}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .2s}
+.toggle.on{background:var(--red)}
+.toggle.on::after{transform:translateX(20px)}
+.select-input{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:.35rem .7rem;font-size:.82rem;cursor:pointer;min-width:130px}
+.select-input:focus{outline:none;border-color:var(--red)}
+.range-input{-webkit-appearance:none;width:150px;height:4px;background:var(--border);border-radius:2px;outline:none;cursor:pointer}
+.range-input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:var(--red);border-radius:50%}
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.5rem}
+.lang-chip{border:1px solid var(--border);border-radius:20px;padding:.3rem .8rem;font-size:.78rem;cursor:pointer;transition:all .15s;background:none;color:var(--text2)}
+.lang-chip.sel{background:rgba(229,9,20,.15);border-color:var(--red);color:var(--red)}
+.plan-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:.5rem}
+.plan-card{border:1px solid var(--border);border-radius:8px;padding:1rem;cursor:pointer;transition:all .2s}
+.plan-card.selected{border-color:var(--red);background:rgba(229,9,20,.08)}
+.plan-name{font-weight:600;font-size:.88rem;margin-bottom:.3rem}
+.plan-price{font-size:1.3rem;font-weight:700;color:var(--red);margin-bottom:.3rem}
+.plan-features{font-size:.73rem;color:var(--text3);line-height:1.6}
+
+.search-overlay{position:fixed;inset:0;background:var(--bg);z-index:1500;display:none;flex-direction:column;padding:var(--nav-h) 4% 2rem}
+.search-overlay.open{display:flex}
+.search-input-wrap{display:flex;align-items:center;gap:.8rem;border-bottom:2px solid var(--red);padding-bottom:.8rem;margin-bottom:2rem}
+.search-big{background:none;border:none;color:var(--text);font-size:1.8rem;font-weight:500;flex:1;outline:none}
+.search-big::placeholder{color:var(--text3)}
+.search-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+
+.page-section{display:none}
+.page-section.active{display:block}
+
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:.7rem 1.3rem;font-size:.85rem;z-index:3000;transition:transform .3s;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+.mylist-empty{text-align:center;padding:4rem 1rem;color:var(--text3)}
+
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:3rem 4%;margin-top:2rem}
+.footer-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:2rem;margin-bottom:2rem}
+.footer-col h5{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:.8rem}
+.footer-col a{display:block;font-size:.8rem;color:var(--text3);text-decoration:none;margin-bottom:.5rem;transition:color .15s}
+.footer-col a:hover{color:var(--text2)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--red);letter-spacing:2px}
+.footer-legal{font-size:.72rem;color:var(--text3)}
+
+@media(max-width:600px){
+  .nav-links{display:none}
+  .hero{height:70vh;padding-bottom:4rem}
+  .settings-grid{grid-template-columns:1fr}
+  .settings-nav{border:none;padding:0;display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:.8rem}
+  .plan-cards{grid-template-columns:1fr}
+  .modal-grid{grid-template-columns:1fr}
+}
+
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ── NAV ── -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="showPage('home')">STREAMVAULT</div>
+  <ul class="nav-links">
+    <li><a href="#" class="active" onclick="showPage('home',this)">Home</a></li>
+    <li><a href="#" onclick="showPage('movies',this)">Movies</a></li>
+    <li><a href="#" onclick="showPage('series',this)">TV Series</a></li>
+    <li><a href="#" onclick="showPage('mylist',this)">My List</a></li>
+    <li><a href="#" onclick="showPage('categories',this)">Browse</a></li>
+    <li><a href="#" onclick="showPage('new',this)">New &amp; Hot</a></li>
+    <li><a href="#" onclick="openSettings()">Settings</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-icon" onclick="toggleSearch()" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+    <input class="nav-search" id="navSearch" placeholder="Titles, people, genres…">
+    <button class="btn-icon notif-badge" aria-label="Notifications" onclick="showToast('3 new titles added!')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </button>
+    <div style="position:relative">
+      <div class="avatar" id="avatarBtn" onclick="toggleDropdown()">LN</div>
+      <div class="profile-dropdown" id="profileDropdown">
+        <a href="#" onclick="closeDropdown();showPage('mylist')">My List</a>
+        <a href="#" onclick="closeDropdown()">Account</a>
+        <a href="#" onclick="closeDropdown();openSettings()">Settings</a>
+        <a href="#">Help</a>
+        <hr>
+        <button onclick="showToast('Signed out')">Sign out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── SEARCH OVERLAY ── -->
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-input-wrap">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text3)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input class="search-big" id="searchBig" placeholder="Search titles, actors, directors…">
+    <button class="btn-icon" onclick="closeSearch()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div style="margin-bottom:1rem;color:var(--text3);font-size:.85rem" id="searchLabel">Trending searches</div>
+  <div class="search-results" id="searchResults"></div>
+</div>
+
+<main>
+<div class="page-section active" id="page-home">
+  <div class="hero">
+    <div class="hero-bg" style="background-image:url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1600&q=80')"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">Featured Film</div>
+      <h1 class="hero-title">INCEPTION RELOADED</h1>
+      <div class="hero-meta">
+        <span class="hero-match">97% Match</span>
+        <span>2024</span>
+        <span class="hero-rating">16+</span>
+        <span>2h 28m</span>
+        <span>4K UHD</span>
+      </div>
+      <p class="hero-desc">A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O. As he dives deeper into layered realities, the boundary between dream and truth begins to collapse.</p>
+      <div class="hero-actions">
+        <button class="btn btn-play" onclick="openModal('INCEPTION RELOADED')">▶ Play</button>
+        <button class="btn btn-info" onclick="openModal('INCEPTION RELOADED')">More Info</button>
+        <button class="btn btn-outline" onclick="addToList('INCEPTION RELOADED')">+ My List</button>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="section-header"><span class="section-title">Continue Watching</span></div>
+    <div class="row" id="continueRow"></div>
+  </section>
+
+  <section>
+    <div class="section-header"><span class="section-title">Trending Now</span></div>
+    <div class="row" id="trendingRow"></div>
+  </section>
+
+  <section>
+    <div class="section-header"><span class="section-title">Top 10 Today</span></div>
+    <div class="top10-row" id="top10Row"></div>
+  </section>
+
+  <section>
+    <div class="section-header"><span class="section-title">New Releases</span></div>
+    <div class="row" id="newRow"></div>
+  </section>
+
+  <section>
+    <div class="section-header"><span class="section-title">Action &amp; Adventure</span></div>
+    <div class="row" id="actionRow"></div>
+  </section>
+
+  <section>
+    <div class="section-header"><span class="section-title">Sci-Fi &amp; Fantasy</span></div>
+    <div class="row" id="scifiRow"></div>
+  </section>
+</div>
+
+<div class="page-section" id="page-movies">
+  <div style="padding:calc(var(--nav-h)+2rem) 4% 2rem">
+    <h2 style="font-size:1.8rem;margin-bottom:1.5rem">Movies</h2>
+    <div id="moviesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px"></div>
+  </div>
+</div>
+
+<div class="page-section" id="page-series">
+  <div style="padding:calc(var(--nav-h)+2rem) 4% 2rem">
+    <h2 style="font-size:1.8rem;margin-bottom:1.5rem">TV Series</h2>
+    <div id="seriesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px"></div>
+  </div>
+</div>
+
+<div class="page-section" id="page-mylist">
+  <div style="padding:calc(var(--nav-h)+2rem) 4% 2rem">
+    <h2 style="font-size:1.8rem;margin-bottom:1.5rem">My List</h2>
+    <div id="myListGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px"></div>
+    <div class="mylist-empty" id="myListEmpty" style="display:none">
+      <p>Your list is empty</p>
+      <p style="font-size:.8rem;margin-top:.3rem">Add movies and shows to watch them later</p>
+    </div>
+  </div>
+</div>
+
+<div class="page-section" id="page-categories">
+  <div style="padding:calc(var(--nav-h)+2rem) 4% 2rem">
+    <h2 style="font-size:1.8rem;margin-bottom:1.5rem">Browse by Genre</h2>
+    <div class="categories-grid" id="categoriesGrid">
+      
+      <div class="genre-card" style="background:#c0392b" onclick="showToast('Browsing Action')">
+        <span>Action</span>
+      </div>
+      
+      <div class="genre-card" style="background:#2980b9" onclick="showToast('Browsing Sci-Fi')">
+        <span>Sci-Fi</span>
+      </div>
+      
+      <div class="genre-card" style="background:#8e44ad" onclick="showToast('Browsing Drama')">
+        <span>Drama</span>
+      </div>
+      
+      <div class="genre-card" style="background:#e67e22" onclick="showToast('Browsing Comedy')">
+        <span>Comedy</span>
+      </div>
+      
+      <div class="genre-card" style="background:#1a1a2e" onclick="showToast('Browsing Horror')">
+        <span>Horror</span>
+      </div>
+      
+      <div class="genre-card" style="background:#2c3e50" onclick="showToast('Browsing Thriller')">
+        <span>Thriller</span>
+      </div>
+      
+      <div class="genre-card" style="background:#c0392b" onclick="showToast('Browsing Romance')">
+        <span>Romance</span>
+      </div>
+      
+      <div class="genre-card" style="background:#16a085" onclick="showToast('Browsing Animation')">
+        <span>Animation</span>
+      </div>
+      
+      <div class="genre-card" style="background:#27ae60" onclick="showToast('Browsing Documentary')">
+        <span>Documentary</span>
+      </div>
+      
+      <div class="genre-card" style="background:#7f8c8d" onclick="showToast('Browsing Crime')">
+        <span>Crime</span>
+      </div>
+      
+      <div class="genre-card" style="background:#6c3483" onclick="showToast('Browsing Fantasy')">
+        <span>Fantasy</span>
+      </div>
+      
+      <div class="genre-card" style="background:#1a5276" onclick="showToast('Browsing Mystery')">
+        <span>Mystery</span>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+<div class="page-section" id="page-new">
+  <div style="padding:calc(var(--nav-h)+2rem) 4% 2rem">
+    <h2 style="font-size:1.8rem;margin-bottom:.5rem">New &amp; Hot</h2>
+    <div id="newGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px"></div>
+  </div>
+</div>
+
+<div class="page-section" id="page-settings">
+  <div style="padding:calc(var(--nav-h)+2rem) 4% 2rem">
+    <h2 style="font-size:1.8rem;margin-bottom:1.5rem">Settings</h2>
+    <div class="settings-grid">
+      <div class="settings-nav" id="settingsNav">
+        <button class="settings-nav-item active" onclick="switchSettings('account',this)">Account</button>
+        <button class="settings-nav-item" onclick="switchSettings('playback',this)">Playback</button>
+        <button class="settings-nav-item" onclick="switchSettings('downloads',this)">Downloads</button>
+        <button class="settings-nav-item" onclick="switchSettings('notifications',this)">Notifications</button>
+        <button class="settings-nav-item" onclick="switchSettings('privacy',this)">Privacy</button>
+        <button class="settings-nav-item" onclick="switchSettings('language',this)">Language</button>
+        <button class="settings-nav-item" onclick="switchSettings('subscription',this)">Subscription</button>
+        <button class="settings-nav-item" onclick="switchSettings('appearance',this)">Appearance</button>
+      </div>
+      <div class="settings-content" id="settingsContent"></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<div class="modal-bg" id="movieModal" onclick="closeModalOnBg(event)">
+  <div class="modal" id="modalInner"></div>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-col">
+      <div class="nav-logo" style="margin-bottom:.8rem">STREAMVAULT</div>
+      <p style="font-size:.75rem;color:var(--text3);line-height:1.6">Watch movies and TV shows anytime, anywhere.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Navigate</h5>
+      <a href="#" onclick="showPage('home');return false">Home</a>
+      <a href="#" onclick="showPage('movies');return false">Movies</a>
+      <a href="#" onclick="showPage('series');return false">TV Series</a>
+    </div>
+    <div class="footer-col">
+      <h5>Account</h5>
+      <a href="#" onclick="showPage('mylist');return false">My List</a>
+      <a href="#" onclick="openSettings();return false">Settings</a>
+    </div>
+    <div class="footer-col">
+      <h5>Legal</h5>
+      <a href="#">Terms of Use</a>
+      <a href="#">Privacy</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-logo">STREAMVAULT</div>
+    <div class="footer-legal">© 2024 StreamVault. Backend: FastAPI (Python). Frontend: vanilla JS + Jinja2.</div>
+  </div>
+</footer>
+
+<script>
+const CATALOG = {"hero": {"title": "INCEPTION RELOADED", "match": 97, "year": 2024, "rating": "16+", "duration": "2h 28m", "description": "A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O. As he dives deeper into layered realities, the boundary between dream and truth begins to collapse.", "image": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1600&q=80"}, "genres": [{"name": "Action", "color": "#c0392b"}, {"name": "Sci-Fi", "color": "#2980b9"}, {"name": "Drama", "color": "#8e44ad"}, {"name": "Comedy", "color": "#e67e22"}, {"name": "Horror", "color": "#1a1a2e"}, {"name": "Thriller", "color": "#2c3e50"}, {"name": "Romance", "color": "#c0392b"}, {"name": "Animation", "color": "#16a085"}, {"name": "Documentary", "color": "#27ae60"}, {"name": "Crime", "color": "#7f8c8d"}, {"name": "Fantasy", "color": "#6c3483"}, {"name": "Mystery", "color": "#1a5276"}], "movies": [{"title": "Inception Reloaded", "year": 2024, "genre": "Sci-Fi", "match": 97, "rating": "16+", "badge": "NEW", "duration": "2h 28m", "director": "Christopher Nolan", "cast": ["Leonardo DiCaprio", "Marion Cotillard", "Tom Hardy"], "description": "A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into a C.E.O.'s mind."}, {"title": "The Last Kingdom", "year": 2023, "genre": "Action", "match": 92, "rating": "18+", "duration": "2h 5m", "director": "Ridley Scott", "cast": ["Tom Hardy", "Florence Pugh"], "description": "A deposed king gathers an army of outcasts to reclaim a kingdom built on broken promises."}, {"title": "Quantum Break", "year": 2024, "genre": "Thriller", "match": 88, "rating": "13+", "badge": "TOP 10", "duration": "1h 56m", "director": "Denis Villeneuve", "cast": ["Oscar Isaac", "Rebecca Ferguson"], "description": "A physicist races against time after an experiment fractures the timeline around her."}, {"title": "Neon Shadows", "year": 2023, "genre": "Drama", "match": 79, "rating": "16+", "duration": "2h 2m", "director": "Greta Gerwig", "cast": ["Saoirse Ronan"], "description": "A portrait of a city at night, told through the lives of strangers who never quite meet."}, {"title": "Starfall", "year": 2024, "genre": "Sci-Fi", "match": 94, "rating": "13+", "duration": "2h 14m", "director": "Denis Villeneuve", "cast": ["Timothee Chalamet"], "description": "When a star falls to Earth, a small town discovers the universe was never as empty as they believed."}, {"title": "Red Horizon", "year": 2023, "genre": "Action", "match": 85, "rating": "18+", "duration": "1h 48m", "director": "Chad Stahelski", "cast": ["Keanu Reeves"], "description": "A retired operative is pulled back for one final job that threatens everything he protected."}, {"title": "The Deep Protocol", "year": 2024, "genre": "Thriller", "match": 91, "rating": "16+", "badge": "NEW", "duration": "2h 1m", "director": "David Fincher", "cast": ["Rooney Mara"], "description": "A cryptographer uncovers a message encoded in the internet's infrastructure that predates the internet itself."}, {"title": "Eternal Loop", "year": 2023, "genre": "Sci-Fi", "match": 87, "rating": "13+", "duration": "1h 53m", "director": "Rian Johnson", "cast": ["Daniel Kaluuya"], "description": "Trapped in a recurring day, a scientist must find the one decision that breaks the cycle."}, {"title": "Ghost Signal", "year": 2024, "genre": "Horror", "match": 82, "rating": "18+", "duration": "1h 39m", "director": "Ari Aster", "cast": ["Florence Pugh"], "description": "A radio signal from an abandoned station starts repeating back things that haven't happened yet."}, {"title": "Iron Meridian", "year": 2023, "genre": "Action", "match": 76, "rating": "13+", "duration": "2h 9m", "director": "Chad Stahelski", "cast": ["Charlize Theron"], "description": "A mercenary crew races across three continents to stop a weapon that should never have existed."}, {"title": "Parallel Lives", "year": 2024, "genre": "Drama", "match": 90, "rating": "13+", "duration": "2h 16m", "director": "Barry Jenkins", "cast": ["Mahershala Ali"], "description": "Two strangers live the same life in different cities, never knowing the other exists."}, {"title": "Void Runner", "year": 2023, "genre": "Sci-Fi", "match": 83, "rating": "16+", "duration": "1h 58m", "director": "Denis Villeneuve", "cast": ["Zendaya"], "description": "A salvage pilot stumbles on a derelict ship carrying cargo that shouldn't be able to exist."}, {"title": "The Covenant", "year": 2024, "genre": "Thriller", "match": 88, "rating": "18+", "badge": "TOP 10", "duration": "2h 3m", "director": "David Fincher", "cast": ["Jake Gyllenhaal"], "description": "A negotiator discovers the hostage situation he's defusing was engineered from the inside."}, {"title": "Marble City", "year": 2023, "genre": "Drama", "match": 73, "rating": "13+", "duration": "1h 51m", "director": "Greta Gerwig", "cast": ["Saoirse Ronan"], "description": "A sculptor returns to her hometown to confront the legacy her father left carved into its streets."}, {"title": "Exodus Protocol", "year": 2024, "genre": "Action", "match": 95, "rating": "16+", "badge": "NEW", "duration": "2h 20m", "director": "Ridley Scott", "cast": ["John Boyega"], "description": "When the last evacuation ship is sabotaged, one engineer has six hours to get it flying again."}, {"title": "Hollow Earth", "year": 2023, "genre": "Horror", "match": 71, "rating": "18+", "duration": "1h 44m", "director": "Ari Aster", "cast": ["Toni Collette"], "description": "A geological survey team finds a chamber beneath the ice that has been waiting for them specifically."}, {"title": "Solar Drift", "year": 2024, "genre": "Sci-Fi", "match": 89, "rating": "13+", "duration": "2h 6m", "director": "Rian Johnson", "cast": ["John David Washington"], "description": "A solar storm strands a research crew between two failing space stations with one working shuttle."}, {"title": "The Reckoning", "year": 2023, "genre": "Thriller", "match": 86, "rating": "16+", "duration": "1h 57m", "director": "David Fincher", "cast": ["Amy Adams"], "description": "A detective's cold case reopens the moment she realizes the killer has been reading her case notes."}]};
+</script>
+<script>
+// StreamVault — standalone build. No backend, no fetch() calls.
+// All data lives in the CATALOG object embedded above this script.
+
+let myList = new Set();
+
+const PORTRAITS = [
+  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=70",
+  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&q=70",
+  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&q=70",
+  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=70",
+  "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300&q=70",
+  "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=300&q=70",
+];
+const WIDES = [
+  "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=480&q=70",
+  "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=480&q=70",
+  "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&q=70",
+  "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?w=480&q=70",
+  "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=480&q=70",
+  "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=480&q=70",
+  "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=480&q=70",
+  "https://images.unsplash.com/photo-1553481187-be93c21490a9?w=480&q=70",
+];
+const imgW = (i) => WIDES[i % WIDES.length];
+const imgP = (i) => PORTRAITS[i % PORTRAITS.length];
+
+function findMovie(title) {
+  return CATALOG.movies.find((m) => m.title.toLowerCase() === title.toLowerCase());
+}
+
+function makeCard(m, i) {
+  const badge = m.badge ? `<div class="card-badge">${m.badge}</div>` : "";
+  return `<div class="card w-md" onclick="openModal('${m.title}')">
+    ${badge}
+    <img class="card-img" src="${imgW(i)}" alt="${m.title}" loading="lazy">
+    <div class="card-overlay">
+      <div class="card-title">${m.title}</div>
+      <div class="card-sub">${m.year} • ${m.genre} • ${m.rating}</div>
+      <div class="card-mini-actions">
+        <button class="mini-btn" onclick="event.stopPropagation();showToast('Playing ${m.title}…')">
+          <svg viewBox="0 0 24 24" fill="white"><path d="M5 3l14 9-14 9V3z"/></svg>
+        </button>
+        <button class="mini-btn" onclick="event.stopPropagation();addToList('${m.title}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <div class="match-bar"><div class="match-fill" style="width:${m.match}%"></div></div>
+    </div>
+  </div>`;
+}
+
+function renderRow(id, items) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = items.map(makeCard).join("");
+}
+
+function loadHome() {
+  const movies = CATALOG.movies;
+
+  renderRow("trendingRow", movies.slice(0, 8));
+  renderRow("newRow", movies.slice(5, 13));
+  renderRow("actionRow", movies.filter((m) => m.genre === "Action"));
+  renderRow("scifiRow", movies.filter((m) => m.genre === "Sci-Fi"));
+
+  const cont = movies.slice(0, 5);
+  const cRow = document.getElementById("continueRow");
+  if (cRow)
+    cRow.innerHTML = cont
+      .map(
+        (m, i) => `
+      <div class="continue-card" onclick="openModal('${m.title}')">
+        <img class="card-img" src="${imgW(i)}" alt="${m.title}" loading="lazy">
+        <div class="ccard-overlay"><div class="play-circle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#000"><path d="M5 3l14 9-14 9V3z"/></svg>
+        </div></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${20 + i * 15}%"></div></div>
+        <div style="padding:.5rem .6rem;font-size:.72rem;color:var(--text2)">
+          <b style="color:var(--text);font-size:.75rem">${m.title}</b><br>${80 - i * 15}% left
+        </div>
+      </div>`
+      )
+      .join("");
+
+  const t10 = document.getElementById("top10Row");
+  if (t10)
+    t10.innerHTML = movies
+      .slice(0, 10)
+      .map(
+        (m, i) => `
+      <div class="top10-item" onclick="openModal('${m.title}')">
+        <div class="top10-num">${i + 1}</div>
+        <div class="top10-img"><img src="${imgP(i)}" alt="${m.title}" loading="lazy"></div>
+      </div>`
+      )
+      .join("");
+}
+
+function loadMovies() {
+  const grid = document.getElementById("moviesGrid");
+  if (grid) grid.innerHTML = CATALOG.movies.map(makeCard).join("");
+}
+
+function loadSeries() {
+  const grid = document.getElementById("seriesGrid");
+  if (grid) grid.innerHTML = CATALOG.movies.slice().reverse().map(makeCard).join("");
+}
+
+function loadNew() {
+  const ng = document.getElementById("newGrid");
+  if (ng)
+    ng.innerHTML = CATALOG.movies
+      .map(
+        (m, i) => `
+      <div style="border-radius:8px;overflow:hidden;cursor:pointer;background:var(--card)" onclick="openModal('${m.title}')">
+        <img src="${imgW(i)}" style="width:100%;aspect-ratio:16/9;object-fit:cover" loading="lazy" alt="${m.title}">
+        <div style="padding:.7rem">
+          <div style="font-weight:600;font-size:.85rem;margin-bottom:.2rem">${m.title}</div>
+          <div style="font-size:.72rem;color:var(--text2)">${m.year} • ${m.genre} • ${m.match}% match</div>
+          <div style="display:flex;gap:.5rem;margin-top:.5rem">
+            <button class="btn btn-primary" style="padding:.35rem .9rem;font-size:.72rem" onclick="event.stopPropagation();showToast('Playing ${m.title}')">Play</button>
+            <button class="btn btn-outline" style="padding:.35rem .9rem;font-size:.72rem" onclick="event.stopPropagation();addToList('${m.title}')">+ List</button>
+          </div>
+        </div>
+      </div>`
+      )
+      .join("");
+}
+
+function loadMyList() {
+  const items = CATALOG.movies.filter((m) => myList.has(m.title));
+  const grid = document.getElementById("myListGrid");
+  const empty = document.getElementById("myListEmpty");
+  if (!grid) return;
+  if (items.length === 0) {
+    grid.innerHTML = "";
+    if (empty) empty.style.display = "block";
+  } else {
+    if (empty) empty.style.display = "none";
+    grid.innerHTML = items.map(makeCard).join("");
+  }
+}
+
+function addToList(title) {
+  let inList;
+  if (myList.has(title)) {
+    myList.delete(title);
+    inList = false;
+  } else {
+    myList.add(title);
+    inList = true;
+  }
+  showToast(inList ? `"${title}" added to My List` : "Removed from My List");
+  loadMyList();
+}
+
+// ── PAGES ──
+function showPage(id, link) {
+  document.querySelectorAll(".page-section").forEach((s) => s.classList.remove("active"));
+  const page = document.getElementById("page-" + id);
+  if (page) page.classList.add("active");
+  document.querySelectorAll(".nav-links a").forEach((a) => a.classList.remove("active"));
+  if (link) link.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  closeDropdown();
+  closeSearch();
+
+  if (id === "movies") loadMovies();
+  if (id === "series") loadSeries();
+  if (id === "mylist") loadMyList();
+  if (id === "new") loadNew();
+}
+
+function openSettings() {
+  showPage("settings");
+  document.querySelectorAll(".nav-links a").forEach((a) => a.classList.remove("active"));
+}
+
+// ── MODAL ──
+function openModal(title) {
+  const modal = document.getElementById("movieModal");
+  const inner = document.getElementById("modalInner");
+  const m = findMovie(title) || {
+    title, year: "", genre: "", rating: "", match: 0, description: "", director: "", cast: [],
+  };
+  inner.innerHTML = `
+    <div class="modal-hero">
+      <img src="${imgW(Math.floor(Math.random() * 8))}" alt="${m.title}">
+      <div class="modal-hero-grad"></div>
+      <button class="modal-close" onclick="closeModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div style="position:absolute;bottom:1.5rem;left:2rem;right:2rem">
+        <h2 style="font-size:2rem;font-weight:700;margin-bottom:1rem">${m.title}</h2>
+        <div class="modal-actions">
+          <button class="btn btn-play" style="padding:.6rem 1.5rem" onclick="showToast('Playing ${m.title}')">▶ Play</button>
+          <button class="btn-icon" onclick="addToList('${m.title}')" style="background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.5);border-radius:50%;width:40px;height:40px" title="Add to My List">+</button>
+          <button class="btn-icon" style="background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.5);border-radius:50%;width:40px;height:40px" title="Like" onclick="showToast('Liked!')">♥</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta">
+        <span style="color:#46d369;font-weight:600">${m.match}% Match</span>
+        <span>${m.year}</span>
+        <span style="border:1px solid var(--text3);padding:.1rem .4rem;border-radius:3px;font-size:.72rem">${m.rating}</span>
+        <span>${m.duration || ""}</span>
+      </div>
+      <p class="modal-desc">${m.description || ""}</p>
+      <div class="modal-grid">
+        <div>
+          <div class="modal-detail-label">Cast</div>
+          <div class="modal-detail-val">${(m.cast || []).join(", ")}</div>
+        </div>
+        <div>
+          <div class="modal-detail-label">Genre</div>
+          <div class="modal-detail-val">${m.genre}</div>
+        </div>
+        <div>
+          <div class="modal-detail-label">Director</div>
+          <div class="modal-detail-val">${m.director || ""}</div>
+        </div>
+      </div>
+    </div>`;
+  modal.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeModal() {
+  document.getElementById("movieModal").classList.remove("open");
+  document.body.style.overflow = "";
+}
+function closeModalOnBg(e) {
+  if (e.target === document.getElementById("movieModal")) closeModal();
+}
+
+// ── NAV SCROLL ──
+window.addEventListener("scroll", () => {
+  document.getElementById("navbar").classList.toggle("scrolled", window.scrollY > 50);
+});
+
+// ── SEARCH ──
+let searchOpen = false;
+function toggleSearch() {
+  const inp = document.getElementById("navSearch");
+  searchOpen = !searchOpen;
+  inp.classList.toggle("open", searchOpen);
+  if (searchOpen) inp.focus();
+}
+function openFullSearch() {
+  document.getElementById("searchOverlay").classList.add("open");
+  document.getElementById("searchBig").focus();
+  doSearch("");
+}
+function closeSearch() {
+  document.getElementById("searchOverlay").classList.remove("open");
+  document.getElementById("searchBig").value = "";
+}
+function doSearch(q) {
+  const label = document.getElementById("searchLabel");
+  const grid = document.getElementById("searchResults");
+  const movies = q
+    ? CATALOG.movies.filter((m) => m.title.toLowerCase().includes(q.toLowerCase()))
+    : CATALOG.movies.slice(0, 8);
+  label.textContent = q ? `Results for "${q}"` : "Trending searches";
+  grid.innerHTML = movies.map(makeCard).join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("navSearch").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") openFullSearch();
+  });
+  document.getElementById("searchBig").addEventListener("input", (e) => doSearch(e.target.value));
+});
+
+// ── DROPDOWN ──
+function toggleDropdown() {
+  document.getElementById("profileDropdown").classList.toggle("open");
+}
+function closeDropdown() {
+  document.getElementById("profileDropdown").classList.remove("open");
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#avatarBtn") && !e.target.closest("#profileDropdown")) closeDropdown();
+});
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+// ── SETTINGS ──
+const SETTINGS_PANELS = {
+  account: `<div class="settings-section-title">Account</div>
+    <div class="settings-row"><div><div class="settings-label">Email</div><div class="settings-desc">lucifer@streamvault.com</div></div>
+      <button class="btn btn-outline" style="padding:.35rem .9rem;font-size:.75rem" onclick="showToast('Email updated')">Change</button></div>
+    <div class="settings-row"><div><div class="settings-label">Password</div><div class="settings-desc">Last changed 3 months ago</div></div>
+      <button class="btn btn-outline" style="padding:.35rem .9rem;font-size:.75rem" onclick="showToast('Password updated')">Change</button></div>
+    <div class="settings-row"><div><div class="settings-label">Two-factor authentication</div><div class="settings-desc">Add extra security to your account</div></div>
+      <button class="toggle" onclick="this.classList.toggle('on');showToast('2FA updated')"></button></div>`,
+  playback: `<div class="settings-section-title">Playback &amp; Video</div>
+    <div class="settings-row"><div><div class="settings-label">Video quality</div></div>
+      <select class="select-input" onchange="showToast('Quality set to '+this.value)">
+        <option>Auto</option><option>4K UHD</option><option>1080p HD</option><option>720p</option></select></div>
+    <div class="settings-row"><div><div class="settings-label">Autoplay next episode</div></div>
+      <button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+    <div class="settings-row"><div><div class="settings-label">Volume</div></div>
+      <input type="range" class="range-input" min="0" max="100" value="80" oninput="showToast('Volume: '+this.value+'%')"></div>
+    <div class="settings-row"><div><div class="settings-label">Subtitles</div></div>
+      <select class="select-input"><option>Off</option><option>English</option><option>Kinyarwanda</option><option>French</option></select></div>`,
+  downloads: `<div class="settings-section-title">Downloads</div>
+    <div class="settings-row"><div><div class="settings-label">Download quality</div></div>
+      <select class="select-input"><option>Standard</option><option>High</option></select></div>
+    <div class="settings-row"><div><div class="settings-label">Storage used</div><div class="settings-desc">2.4 GB of 15 GB</div></div>
+      <button class="btn btn-outline" style="padding:.35rem .9rem;font-size:.75rem" onclick="showToast('Downloads cleared')">Clear all</button></div>`,
+  notifications: `<div class="settings-section-title">Notifications</div>
+    <div class="settings-row"><div><div class="settings-label">New releases</div></div>
+      <button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+    <div class="settings-row"><div><div class="settings-label">Email newsletters</div></div>
+      <button class="toggle" onclick="this.classList.toggle('on')"></button></div>`,
+  privacy: `<div class="settings-section-title">Privacy &amp; Data</div>
+    <div class="settings-row"><div><div class="settings-label">Viewing history</div></div>
+      <button class="btn btn-outline" style="padding:.35rem .9rem;font-size:.75rem" onclick="showToast('History cleared')">Clear history</button></div>
+    <div class="settings-row"><div><div class="settings-label">Personalized ads</div></div>
+      <button class="toggle on" onclick="this.classList.toggle('on')"></button></div>`,
+  language: `<div class="settings-section-title">Language &amp; Region</div>
+    <div class="settings-row"><div><div class="settings-label">Interface language</div></div>
+      <select class="select-input" onchange="showToast('Language: '+this.value)">
+        <option>English</option><option>Français</option><option>Kinyarwanda</option></select></div>
+    <div class="lang-grid">
+      ${["English", "Français", "Kinyarwanda", "Español", "Deutsch", "Arabic"]
+        .map((l, i) => `<button class="lang-chip${i < 2 ? " sel" : ""}" onclick="this.classList.toggle('sel')">${l}</button>`)
+        .join("")}
+    </div>`,
+  subscription: `<div class="settings-section-title">Subscription Plan</div>
+    <p style="font-size:.82rem;color:var(--text2);margin-bottom:1rem">Current plan: <b style="color:var(--gold)">Premium</b></p>
+    <div class="plan-cards">
+      <div class="plan-card"><div class="plan-name">Basic</div><div class="plan-price">$6.99</div><div class="plan-features">480p, 1 screen</div></div>
+      <div class="plan-card"><div class="plan-name">Standard</div><div class="plan-price">$13.99</div><div class="plan-features">1080p, 2 screens</div></div>
+      <div class="plan-card selected"><div class="plan-name">Premium ✓</div><div class="plan-price">$19.99</div><div class="plan-features">4K UHD, 4 screens</div></div>
+    </div>`,
+  appearance: `<div class="settings-section-title">Appearance</div>
+    <div class="settings-row"><div><div class="settings-label">Theme</div></div>
+      <select class="select-input"><option selected>Dark</option><option>System</option></select></div>
+    <div class="settings-row"><div><div class="settings-label">Reduce motion</div></div>
+      <button class="toggle" onclick="this.classList.toggle('on')"></button></div>`,
+};
+
+function loadSettings(panel) {
+  document.getElementById("settingsContent").innerHTML = SETTINGS_PANELS[panel] || "";
+}
+function switchSettings(panel, btn) {
+  document.querySelectorAll(".settings-nav-item").forEach((b) => b.classList.remove("active"));
+  btn.classList.add("active");
+  loadSettings(panel);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadHome();
+  loadSettings("account");
+});
+
+</script>
+</body>
+</html>
